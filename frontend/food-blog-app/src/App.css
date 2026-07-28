@@ -392,26 +392,25 @@ section {
 }
 .form button {
   display: block;
-  margin: 30px auto 0;
-  padding: 12px 28px;
+  width: fit-content;
   min-width: 180px;
-  height: 48px;
-  background: linear-gradient(135deg, #28a745, #4CAF50);
+  padding: 14px 30px;
+  margin: 30px auto 0;
+  background: linear-gradient(135deg, #ff7b54, #ffb347);
   color: #fff;
   border: none;
-  border-radius: 30px;
+  border-radius: 50px;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.5px;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 6px 15px rgba(40, 167, 69, 0.35);
+  box-shadow: 0 8px 18px rgba(80, 112, 81, 0.35);
 }
 
 .form button:hover {
-  background: linear-gradient(135deg, #218838, #34c759);
-  transform: translateY(-3px);
-  box-shadow: 0 10px 20px rgba(40, 167, 69, 0.45);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(255, 123, 84, 0.45);
 }
 
 .form button:active {
@@ -419,8 +418,7 @@ section {
 }
 
 .form button::before {
-  content: "🥗 ";
-  font-size: 18px;
+  content: "🍽 ";
 }
 
 /* ---------- CONTAINERS ---------- */
