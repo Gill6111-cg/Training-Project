@@ -6,6 +6,7 @@ import axios from 'axios'
 import AddFoodRecipe from './pages/AddFoodRecipe';
 import EditRecipe from './pages/EditRecipe';
 import RecipeDetails from './pages/RecipeDetails';
+import Recipes from './pages/Recipes';
 function App(){
 
   const getAllRecipes=async()=>{
@@ -60,6 +61,9 @@ const getRecipe = async ({ params }) => {
      {
       path:"/editRecipe/:id",
       element:<EditRecipe/>
+    },{
+      path:"/recipes",
+      element:<Recipes/>
     }
       ]
     }
