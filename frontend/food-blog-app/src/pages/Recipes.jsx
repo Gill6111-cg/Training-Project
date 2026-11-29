@@ -21,8 +21,14 @@ export default function Recipes() {
   }, []);
 
   const filteredRecipes = recipes.filter((recipe) => {
-    const matchesSearch = recipe.title.toLowerCase().includes(search.toLowerCase());
-    const matchesTime = filterTime ? Number(recipe.time) <= Number(filterTime) : true;
+    const matchesSearch = recipe.title
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    const matchesTime = filterTime
+      ? Number(recipe.time) <= Number(filterTime)
+      : true;
+
     return matchesSearch && matchesTime;
   });
 
@@ -175,32 +181,17 @@ export default function Recipes() {
           <div
             key={recipe._id}
             style={cardStyle}
-            onDoubleClick={() => navigate(`/recipe/${recipe._id}`)} // ✅ Double click opens RecipeDetails
+            onDoubleClick={() => navigate(`/recipe/${recipe._id}`)}
           >
             <img
               src={`http://localhost:5000/images/${recipe.coverImage}`}
               alt={recipe.title}
               style={imgStyle}
             />
-            <h3 style={titleStyle}>{recipe.title}</h3>
-            <p style={timeStyle}>Time: {recipe.time} min</p>
 
-            {isLogin && (
-              <div style={actionStyle}>
-                <button
-                  style={editBtnStyle}
-                  onClick={() => navigate(`/editRecipe/${recipe._id}`)}
-                >
-                  Edit
-                </button>
-                <button
-                  style={deleteBtnStyle}
-                  onClick={() => handleDelete(recipe._id)}
-                >
-                  Delete
-                </button>
-              </div>
-            )}
+            <h3 style={titleStyle}>{recipe.title}</h3>
+
+            <p style={timeStyle}>Time: {recipe.time} min</p>
           </div>
         ))}
       </div>
