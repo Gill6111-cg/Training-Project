@@ -19,11 +19,7 @@ function RecipeDetails() {
 
       <h2>Ingredients</h2>
 
-      <ul>
-        {recipe.ingredients.map((item, index) => (
-          <li key={index}>{item}</li>
-        ))}
-      </ul>
+      <p>{recipe.ingredients.join(", ")}</p>
 
       <h2>Instructions</h2>
 
