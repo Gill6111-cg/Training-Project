@@ -23,23 +23,42 @@ const getRecipe=async(req,res)=>{
     res.json(recipe)
 }
 
-const addRecipe=async(req,res)=>{
-    console.log(req.user)
-    const {title,ingredients,instructions,time}=req.body 
+const addRecipe = async (req, res) => {
+    try {
+        const { title, ingredients, instructions, time } = req.body
 
-    if(!title || !ingredients || !instructions)
-    {
-        res.json({message:"Required fields can't be empty"})
+        if (!title?.trim() || !ingredients?.trim() || !instructions?.trim()) {
+            return res.status(400).json({
+                message: "Title, ingredients and instructions cannot be empty"
+            })
+        }
+
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Please select a recipe image"
+            })
+        }
+
+        const newRecipe = await Recipes.create({
+            title,
+            ingredients: ingredients.split(",").map(item => item.trim()).filter(Boolean),
+            instructions,
+            time,
+            coverImage: req.file.filename,
+            createdBy: req.user.id
+        })
+
+        return res.status(201).json({
+            message: "Recipe added successfully",
+            recipe: newRecipe
+        })
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Error adding recipe"
+        })
     }
-
-    const newRecipe=await Recipes.create({
-        title,ingredients,instructions,time,coverImage:req.file.filename,createdBy:req.user.id
-
-       
-    })
-   return res.json(newRecipe)
 }
-
 const editRecipe=async(req,res)=>{
     const {title,ingredients,instructions,time}=req.body 
     let recipe=await Recipes.findById(req.params.id)
