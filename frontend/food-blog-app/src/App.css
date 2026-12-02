@@ -161,15 +161,15 @@ section {
 /* ---------- CARDS ---------- */
 
 .card-container {
-  height: 223px;
-  width: 80%;
-  margin: -120px auto 0;
+  min-height: 223px;          /* was height: 223px, so it now grows with more rows */
+  width: min(95%, 75rem);     /* 75rem fits exactly 5 cards: 5 x 13rem + 4 x 2.5rem */
+  margin: -120px auto 40px;   /* same overlap on the green section, plus space below */
   display: grid;
   gap: 2.5rem;
   grid-template-columns: repeat(auto-fit, 13rem);
+  justify-content: center;    /* centers the cards */
   cursor: pointer;
 }
-
 .card {
   box-shadow: var(--shadow-medium);
   text-align: center;
@@ -501,36 +501,39 @@ section {
 /* ---------- RECIPE DETAILS PAGE ---------- */
 
 .recipe-details-page {
-  width: 80%;
-  height: 90vh;
-  margin: 20px auto;
+  width: min(90%, 900px);
+  min-height: 90vh;          /* at least the screen height, grows with content */
+  height: auto;              /* was 90vh: fixed height caused clipping */
+  margin: clamp(5rem, 9vw, 6.5rem) auto 20px;  /* top gap clears the fixed navbar */
   background: white;
-  padding: 20px;
+  padding: clamp(14px, 3vw, 24px);
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
+  overflow: visible;         /* was hidden: it cut off extra content */
   box-sizing: border-box;
 }
 
 .recipe-image {
   display: block;
-  width: 60%;
-  height: 350px;
-  object-fit: fill;
-  margin: 10px auto;
+  width: min(100%, 520px);
+  aspect-ratio: 4 / 3;       /* keeps proportions at any width */
+  height: auto;
+  object-fit: fill;         /* was fill: it stretched the image */
+  margin: 20px auto 10px;
   border-radius: 8px;
 }
 
 .recipe-details-page h1 {
   margin: 10px 0;
-  font-size: 28px;
+  font-size: clamp(22px, 4vw, 28px);
   text-align: center;
   color: #333;
+  overflow-wrap: anywhere;
 }
 
 .recipe-details-page h2 {
   margin: 15px 0 8px;
-  font-size: 20px;
+  font-size: clamp(17px, 2.5vw, 20px);
   color: #444;
 }
 
@@ -542,6 +545,7 @@ section {
 .recipe-details-page li {
   margin-bottom: 4px;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .recipe-details-page p {
@@ -549,4 +553,5 @@ section {
   font-size: 15px;
   line-height: 1.5;
   color: #555;
+  overflow-wrap: anywhere;   /* long words/links wrap instead of overflowing */
 }

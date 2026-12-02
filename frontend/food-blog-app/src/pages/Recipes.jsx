@@ -1,16 +1,23 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { BsStopwatchFill } from "react-icons/bs";
+import { FaHeart } from "react-icons/fa6";
 
 export default function Recipes() {
   const [recipes, setRecipes] = useState([]);
   const [search, setSearch] = useState("");
   const [filterTime, setFilterTime] = useState("");
+  const [isFavRecipe, setIsFavRecipe] = useState(false); // used to re-render when a heart is toggled
+  const [hoveredId, setHoveredId] = useState(null); // card currently under the mouse
   const navigate = useNavigate();
 
   // check login
   const token = localStorage.getItem("token");
   const isLogin = !!token;
+
+  // favourites (same "fav" key used in RecipeItems)
+  let favItems = JSON.parse(localStorage.getItem("fav")) ?? [];
 
   useEffect(() => {
     const fetchRecipes = async () => {
@@ -38,18 +45,29 @@ export default function Recipes() {
     setRecipes((prev) => prev.filter((recipe) => recipe._id !== id));
   };
 
-  // Inline styles
+  const favRecipe = (item) => {
+    let filterItem = favItems.filter((recipe) => recipe._id !== item._id);
+    favItems =
+      favItems.filter((recipe) => recipe._id === item._id).length === 0
+        ? [...favItems, item]
+        : filterItem;
+    localStorage.setItem("fav", JSON.stringify(favItems));
+    setIsFavRecipe((pre) => !pre);
+  };
+
+  // Responsive inline styles
   const pageStyle = {
-    width: "90%",
-    margin: "6rem auto 2rem",
-    padding: "20px",
+    width: "min(95%, 1200px)",
+    boxSizing: "border-box",
+    margin: "clamp(4rem, 8vw, 6rem) auto 2rem",
+    padding: "clamp(12px, 3vw, 24px)",
     background: "#fff",
     borderRadius: "14px",
-    boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+    boxShadow: "0 0 28px 6px rgba(134, 239, 172, 0.45)", // light green glow around the big box
   };
 
   const headerStyle = {
-    fontSize: "28px",
+    fontSize: "clamp(22px, 4vw, 30px)",
     fontWeight: "700",
     color: "#213547",
     marginBottom: "20px",
@@ -58,22 +76,16 @@ export default function Recipes() {
 
   const filterContainer = {
     display: "flex",
-    gap: "15px",
+    flexWrap: "wrap",
+    gap: "12px",
     marginBottom: "25px",
     justifyContent: "center",
   };
 
-  const inputStyle = {
-    padding: "10px 16px",
-    borderRadius: "12px",
-    border: "2px solid #d1d5db",
-    fontSize: "15px",
-    outline: "none",
-    transition: "all 0.3s ease",
-    boxShadow: "0 3px 10px rgba(0,0,0,0.05)",
-  };
-
-  const selectStyle = {
+  const controlStyle = {
+    flex: "1 1 200px",
+    maxWidth: "320px",
+    boxSizing: "border-box",
     padding: "10px 16px",
     borderRadius: "12px",
     border: "2px solid #d1d5db",
@@ -84,9 +96,10 @@ export default function Recipes() {
   };
 
   const gridStyle = {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-    gap: "20px",
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: "clamp(12px, 2vw, 20px)",
   };
 
   const cardStyle = {
@@ -98,57 +111,65 @@ export default function Recipes() {
     cursor: "pointer",
     textAlign: "center",
     padding: "15px",
+    boxSizing: "border-box",
+    flex: "0 1 240px",
+    maxWidth: "100%",
+  };
+
+  // hover effect: card lifts up and grows slightly
+  const cardHoverStyle = {
+    transform: "translateY(-8px) scale(1.03)",
+    boxShadow: "0 14px 32px rgba(0,0,0,0.2)",
   };
 
   const imgStyle = {
-    width: "50%",
-    height: "160px",
+    width: "100%",
+    aspectRatio: "4 / 3",
     objectFit: "fill",
     borderRadius: "10px",
     marginBottom: "10px",
+    display: "block",
   };
 
   const titleStyle = {
-    fontSize: "18px",
+    fontSize: "clamp(16px, 2.5vw, 18px)",
     fontWeight: "600",
     color: "#213547",
-    marginBottom: "8px",
+    margin: "0 0 8px",
+    wordBreak: "break-word",
   };
 
   const timeStyle = {
-    fontSize: "14px",
+    fontSize: "clamp(13px, 2vw, 14px)",
     fontWeight: "500",
     color: "#2c4860",
-    marginBottom: "10px",
+    margin: "0 0 10px",
   };
 
-  const actionStyle = {
+  // new: row holding stopwatch + time on the left and heart on the right
+  const metaRowStyle = {
     display: "flex",
-    justifyContent: "center",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: "10px",
+    margin: "0 0 10px",
   };
 
-  const buttonStyle = {
-    padding: "6px 12px",
-    borderRadius: "8px",
-    border: "none",
+  const timeInnerStyle = {
+    ...timeStyle,
+    margin: 0,
+    display: "flex",
+    alignItems: "center",
+    gap: "6px",
+  };
+
+  const heartStyle = (isFav) => ({
+    fontSize: "20px",
     cursor: "pointer",
-    fontSize: "14px",
-    fontWeight: "600",
+    color: isFav ? "red" : "#9ca3af",
     transition: "all 0.3s ease",
-  };
-
-  const editBtnStyle = {
-    ...buttonStyle,
-    background: "linear-gradient(135deg, #2563eb 0%, #1e40af 100%)",
-    color: "#fff",
-  };
-
-  const deleteBtnStyle = {
-    ...buttonStyle,
-    background: "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
-    color: "#fff",
-  };
+    flexShrink: 0,
+  });
 
   return (
     <div style={pageStyle}>
@@ -160,13 +181,13 @@ export default function Recipes() {
           placeholder="Search by name..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={inputStyle}
+          style={controlStyle}
         />
 
         <select
           value={filterTime}
           onChange={(e) => setFilterTime(e.target.value)}
-          style={selectStyle}
+          style={controlStyle}
         >
           <option value="">Filter by time</option>
           <option value="15">Less than 15 min</option>
@@ -180,8 +201,14 @@ export default function Recipes() {
         {filteredRecipes.map((recipe) => (
           <div
             key={recipe._id}
-            style={cardStyle}
-            onDoubleClick={() => navigate(`/recipe/${recipe._id}`)}
+            style={
+              hoveredId === recipe._id
+                ? { ...cardStyle, ...cardHoverStyle }
+                : cardStyle
+            }
+            onMouseEnter={() => setHoveredId(recipe._id)}
+            onMouseLeave={() => setHoveredId(null)}
+            onClick={() => navigate(`/recipe/${recipe._id}`)}
           >
             <img
               src={`http://localhost:5000/images/${recipe.coverImage}`}
@@ -191,7 +218,20 @@ export default function Recipes() {
 
             <h3 style={titleStyle}>{recipe.title}</h3>
 
-            <p style={timeStyle}>Time: {recipe.time} min</p>
+            <div style={metaRowStyle}>
+              <p style={timeInnerStyle}>
+                <BsStopwatchFill />
+                {recipe.time} min
+              </p>
+
+              <FaHeart
+                onClick={(e) => {
+                  e.stopPropagation(); // don't open the recipe when the heart is clicked
+                  favRecipe(recipe);
+                }}
+                style={heartStyle(favItems.some((res) => res._id === recipe._id))}
+              />
+            </div>
           </div>
         ))}
       </div>
