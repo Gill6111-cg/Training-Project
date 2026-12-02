@@ -3,7 +3,7 @@ import { Link, useLoaderData, useNavigate } from 'react-router-dom'
 import foodImg from '../assets/foodRecipe.png'
 import { BsStopwatchFill } from "react-icons/bs";
 import { FaHeart } from "react-icons/fa6";
-import { FaEdit } from "react-icons/fa";
+import { FaEdit, FaStar } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
 import axios from 'axios';
 
@@ -13,8 +13,7 @@ export default function RecipeItems() {
     let path = window.location.pathname === "/myRecipe" ? true : false
     let favItems = JSON.parse(localStorage.getItem("fav")) ?? []
     const [isFavRecipe, setIsFavRecipe] = useState(false)
-    const navigate=useNavigate()
-    console.log(allRecipes)
+    const navigate = useNavigate()
 
     useEffect(() => {
         setAllRecipes(recipes)
@@ -41,12 +40,19 @@ export default function RecipeItems() {
                 {
                     allRecipes?.map((item, index) => {
                         return (
-                            <div key={index} className='card'onDoubleClick={()=>navigate(`/recipe/${item._id}`)}>
-                                <img src={`http://localhost:5000/images/${item.coverImage}`} width="120px" height="100px"></img>
+                            <div key={index} className='card' onDoubleClick={() => navigate(`/recipe/${item._id}`)}>
+                                <img src={`http://localhost:5000/images/${item.coverImage}`} width="120px" height="100px" alt={item.title} />
                                 <div className='card-body'>
                                     <div className='title'>{item.title}</div>
                                     <div className='icons'>
                                         <div className='timer'><BsStopwatchFill />{item.time} min</div>
+                                        
+                                        {/* Average Rating Badge */}
+                                        <div className='rating' style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "14px" }}>
+                                            <FaStar style={{ color: "#ffc107" }} />
+                                            <span>{item.averageRating ? item.averageRating : "0"}</span>
+                                        </div>
+
                                         {(!path) ? <FaHeart onClick={() => favRecipe(item)}
                                             style={{ color: (favItems.some(res => res._id === item._id)) ? "red" : "" }} /> :
                                             <div className='action'>

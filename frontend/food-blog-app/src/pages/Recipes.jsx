@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { BsStopwatchFill } from "react-icons/bs";
 import { FaHeart } from "react-icons/fa6";
+import { FaStar } from "react-icons/fa";
 
 export default function Recipes() {
   const [recipes, setRecipes] = useState([]);
@@ -146,7 +147,7 @@ export default function Recipes() {
     margin: "0 0 10px",
   };
 
-  // new: row holding stopwatch + time on the left and heart on the right
+  // row holding stopwatch + time on the left, rating in the middle, and heart on the right
   const metaRowStyle = {
     display: "flex",
     alignItems: "center",
@@ -161,6 +162,15 @@ export default function Recipes() {
     display: "flex",
     alignItems: "center",
     gap: "6px",
+  };
+
+  const ratingStyle = {
+    ...timeStyle,
+    margin: 0,
+    display: "flex",
+    alignItems: "center",
+    gap: "4px",
+    fontWeight: "600",
   };
 
   const heartStyle = (isFav) => ({
@@ -222,6 +232,12 @@ export default function Recipes() {
               <p style={timeInnerStyle}>
                 <BsStopwatchFill />
                 {recipe.time} min
+              </p>
+
+              {/* Average Star Rating */}
+              <p style={ratingStyle}>
+                <FaStar style={{ color: "#ffc107", fontSize: "16px" }} />
+                {recipe.averageRating ? recipe.averageRating : "0"}
               </p>
 
               <FaHeart

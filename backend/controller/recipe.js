@@ -84,5 +84,44 @@ const deleteRecipe=async(req,res)=>{
         return res.status(400).json({message:"error"})
     }
 }
+const rateRecipe = async (req, res) => {
+    try {
+        const { rating } = req.body;
+        const userId = req.user.id || req.user._id; // Matches your JWT payload
 
-module.exports={getRecipes,getRecipe,addRecipe,editRecipe,deleteRecipe,upload}
+        if (!rating || rating < 1 || rating > 5) {
+            return res.status(400).json({ message: "Rating must be between 1 and 5" });
+        }
+
+        const recipe = await Recipes.findById(req.params.id); // Use your exact imported model name
+        if (!recipe) {
+            return res.status(404).json({ message: "Recipe not found" });
+        }
+
+        // Check if user already rated this recipe
+        const existingIndex = recipe.ratings.findIndex(
+            (r) => r.userId.toString() === userId.toString()
+        );
+
+        if (existingIndex !== -1) {
+            recipe.ratings[existingIndex].value = Number(rating); // Update old rating
+        } else {
+            recipe.ratings.push({ userId, value: Number(rating) }); // Add new rating
+        }
+
+        // Recalculate average rating
+        const total = recipe.ratings.reduce((sum, item) => sum + item.value, 0);
+        recipe.averageRating = Number((total / recipe.ratings.length).toFixed(1));
+
+        await recipe.save();
+        return res.status(200).json({
+            message: "Rating saved",
+            averageRating: recipe.averageRating,
+            totalRatings: recipe.ratings.length
+        });
+    } catch (err) {
+        return res.status(500).json({ message: "Error saving rating", error: err.message });
+    }
+};
+
+module.exports={getRecipes,getRecipe,addRecipe,editRecipe,deleteRecipe,  rateRecipe,upload}
