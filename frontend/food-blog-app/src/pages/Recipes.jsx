@@ -9,6 +9,7 @@ export default function Recipes() {
   const [recipes, setRecipes] = useState([]);
   const [search, setSearch] = useState("");
   const [filterTime, setFilterTime] = useState("");
+  const [filterCategory, setFilterCategory] = useState("");
   const [isFavRecipe, setIsFavRecipe] = useState(false); // used to re-render when a heart is toggled
   const [hoveredId, setHoveredId] = useState(null); // card currently under the mouse
   const navigate = useNavigate();
@@ -37,7 +38,11 @@ export default function Recipes() {
       ? Number(recipe.time) <= Number(filterTime)
       : true;
 
-    return matchesSearch && matchesTime;
+    const matchesCategory = filterCategory
+      ? (recipe.category || "Veg") === filterCategory
+      : true;
+
+    return matchesSearch && matchesTime && matchesCategory;
   });
 
   const handleDelete = async (id) => {
@@ -140,6 +145,17 @@ export default function Recipes() {
     wordBreak: "break-word",
   };
 
+  const badgeStyle = (category) => ({
+    fontSize: "12px",
+    fontWeight: "600",
+    padding: "2px 10px",
+    borderRadius: "6px",
+    display: "inline-block",
+    marginBottom: "10px",
+    backgroundColor: (category || "Veg") === "Veg" ? "#dcfce7" : "#fee2e2",
+    color: (category || "Veg") === "Veg" ? "#166534" : "#991b1b",
+  });
+
   const timeStyle = {
     fontSize: "clamp(13px, 2vw, 14px)",
     fontWeight: "500",
@@ -205,6 +221,16 @@ export default function Recipes() {
           <option value="45">Less than 45 min</option>
           <option value="60">Less than 60 min</option>
         </select>
+
+        <select
+          value={filterCategory}
+          onChange={(e) => setFilterCategory(e.target.value)}
+          style={controlStyle}
+        >
+          <option value="">All Categories</option>
+          <option value="Veg">🟢 Veg</option>
+          <option value="Non-Veg">🔴 Non-Veg</option>
+        </select>
       </div>
 
       <div style={gridStyle}>
@@ -227,6 +253,10 @@ export default function Recipes() {
             />
 
             <h3 style={titleStyle}>{recipe.title}</h3>
+
+            <span style={badgeStyle(recipe.category)}>
+              {(recipe.category || "Veg") === "Veg" ? "🟢 Veg" : "🔴 Non-Veg"}
+            </span>
 
             <div style={metaRowStyle}>
               <p style={timeInnerStyle}>

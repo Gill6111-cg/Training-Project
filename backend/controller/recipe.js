@@ -1,31 +1,31 @@
-const Recipes=require("../models/recipe")
-const multer  = require('multer')
+const Recipes = require("../models/recipe")
+const multer = require('multer')
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-      cb(null, './public/images')
+        cb(null, './public/images')
     },
     filename: function (req, file, cb) {
-      const filename = Date.now() + '-' + file.fieldname
-      cb(null, filename)
+        const filename = Date.now() + '-' + file.fieldname
+        cb(null, filename)
     }
-  })
-  
-  const upload = multer({ storage: storage })
+})
 
-const getRecipes=async(req,res)=>{
-    const recipes=await Recipes.find()
+const upload = multer({ storage: storage })
+
+const getRecipes = async (req, res) => {
+    const recipes = await Recipes.find()
     return res.json(recipes)
 }
 
-const getRecipe=async(req,res)=>{
-    const recipe=await Recipes.findById(req.params.id)
+const getRecipe = async (req, res) => {
+    const recipe = await Recipes.findById(req.params.id)
     res.json(recipe)
 }
 
 const addRecipe = async (req, res) => {
     try {
-        const { title, ingredients, instructions, time } = req.body
+        const { title, ingredients, instructions, time, category } = req.body
 
         if (!title?.trim() || !ingredients?.trim() || !instructions?.trim()) {
             return res.status(400).json({
@@ -44,6 +44,7 @@ const addRecipe = async (req, res) => {
             ingredients: ingredients.split(",").map(item => item.trim()).filter(Boolean),
             instructions,
             time,
+            category: category || "Veg",
             coverImage: req.file.filename,
             createdBy: req.user.id
         })
@@ -59,57 +60,57 @@ const addRecipe = async (req, res) => {
         })
     }
 }
-const editRecipe=async(req,res)=>{
-    const {title,ingredients,instructions,time}=req.body 
-    let recipe=await Recipes.findById(req.params.id)
 
-    try{
-        if(recipe){
-            let coverImage=req.file?.filename ? req.file?.filename : recipe.coverImage
-            await Recipes.findByIdAndUpdate(req.params.id,{...req.body,coverImage},{new:true})
-            res.json({title,ingredients,instructions,time})
+const editRecipe = async (req, res) => {
+    const { title, ingredients, instructions, time, category } = req.body
+    let recipe = await Recipes.findById(req.params.id)
+
+    try {
+        if (recipe) {
+            let coverImage = req.file?.filename ? req.file?.filename : recipe.coverImage
+            await Recipes.findByIdAndUpdate(req.params.id, { ...req.body, coverImage }, { new: true })
+            res.json({ title, ingredients, instructions, time, category })
         }
     }
-    catch(err){
-        return res.status(404).json({message:err})
-    }
-    
-}
-const deleteRecipe=async(req,res)=>{
-    try{
-        await Recipes.deleteOne({_id:req.params.id})
-        res.json({status:"ok"})
-    }
-    catch(err){
-        return res.status(400).json({message:"error"})
+    catch (err) {
+        return res.status(404).json({ message: err })
     }
 }
+
+const deleteRecipe = async (req, res) => {
+    try {
+        await Recipes.deleteOne({ _id: req.params.id })
+        res.json({ status: "ok" })
+    }
+    catch (err) {
+        return res.status(400).json({ message: "error" })
+    }
+}
+
 const rateRecipe = async (req, res) => {
     try {
         const { rating } = req.body;
-        const userId = req.user.id || req.user._id; // Matches your JWT payload
+        const userId = req.user.id || req.user._id;
 
         if (!rating || rating < 1 || rating > 5) {
             return res.status(400).json({ message: "Rating must be between 1 and 5" });
         }
 
-        const recipe = await Recipes.findById(req.params.id); // Use your exact imported model name
+        const recipe = await Recipes.findById(req.params.id);
         if (!recipe) {
             return res.status(404).json({ message: "Recipe not found" });
         }
 
-        // Check if user already rated this recipe
         const existingIndex = recipe.ratings.findIndex(
             (r) => r.userId.toString() === userId.toString()
         );
 
         if (existingIndex !== -1) {
-            recipe.ratings[existingIndex].value = Number(rating); // Update old rating
+            recipe.ratings[existingIndex].value = Number(rating);
         } else {
-            recipe.ratings.push({ userId, value: Number(rating) }); // Add new rating
+            recipe.ratings.push({ userId, value: Number(rating) });
         }
 
-        // Recalculate average rating
         const total = recipe.ratings.reduce((sum, item) => sum + item.value, 0);
         recipe.averageRating = Number((total / recipe.ratings.length).toFixed(1));
 
@@ -124,4 +125,4 @@ const rateRecipe = async (req, res) => {
     }
 };
 
-module.exports={getRecipes,getRecipe,addRecipe,editRecipe,deleteRecipe,  rateRecipe,upload}
+module.exports = { getRecipes, getRecipe, addRecipe, editRecipe, deleteRecipe, rateRecipe, upload }

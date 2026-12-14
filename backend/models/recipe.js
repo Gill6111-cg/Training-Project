@@ -16,6 +16,11 @@ const recipeSchema = mongoose.Schema({
     time: {
         type: String,
     },
+    category: {
+        type: String,
+        enum: ["Veg", "Non-Veg"],
+        default: "Veg"
+    },
     coverImage: {
         type: String,
     },

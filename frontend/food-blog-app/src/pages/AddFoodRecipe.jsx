@@ -1,4 +1,3 @@
-
 import axios from 'axios'
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -8,6 +7,7 @@ export default function AddFoodRecipe() {
     const [recipeData, setRecipeData] = useState({
         title: "",
         time: "",
+        category: "Veg",
         ingredients: "",
         instructions: "",
         file: null
@@ -69,6 +69,7 @@ export default function AddFoodRecipe() {
 
             formData.append("title", recipeData.title)
             formData.append("time", recipeData.time)
+            formData.append("category", recipeData.category)
             formData.append("ingredients", recipeData.ingredients)
             formData.append("instructions", recipeData.instructions)
             formData.append("file", recipeData.file)
@@ -126,6 +127,21 @@ export default function AddFoodRecipe() {
                         value={recipeData.time}
                         onChange={onHandleChange}
                     />
+                </div>
+
+
+                <div className='form-control'>
+                    <label>Category</label>
+
+                    <select
+                        className='input'
+                        name="category"
+                        value={recipeData.category}
+                        onChange={onHandleChange}
+                    >
+                        <option value="Veg">Veg</option>
+                        <option value="Non-Veg">Non-Veg</option>
+                    </select>
                 </div>
 
 
